@@ -1,0 +1,17 @@
+[project]
+name = "autoguide"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.135.2",
+    "httpx>=0.28.1",
+    "langchain>=1.2.13",
+    "langchain-core>=1.2.22",
+    "langchain-openai>=1.1.12",
+    "lmstudio>=1.5.0",
+    "mlflow>=3.10.1",
+    "pydantic>=2.12.5",
+    "uvicorn>=0.42.0",
+]
