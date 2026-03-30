@@ -1,6 +1,4 @@
-from unittest.mock import Base
 from datetime import datetime
-from matplotlib.pyplot import cla
 from pydantic import BaseModel, Field, field_validator
 from enum import Enum
 
@@ -46,4 +44,4 @@ class DiagnosticResponse(BaseModel):
     analysis: str = Field(..., description="Analysis of the vehicle's issues based on the provided symptoms")
     safety_alerts: list[str] | None = Field(None, description="List of any safety alerts or warnings related to the vehicle's condition")
     required_tools: list[str] = Field(..., description="List of tools required for the diagnostic or repair process")
-    metadata: ModelMetadata = Field(..., description="Metadata about the model used for diagnostics")
+    metadata: ModelMetadata | None = Field(None, description="Metadata about the model used for diagnostics")

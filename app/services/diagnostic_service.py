@@ -1,32 +1,47 @@
-from app.services.llm_client import LocalLLMClient
+import mlflow
 from langchain_core.prompts import ChatPromptTemplate
 
 from app.models.schemas import DiagnosticRequest, DiagnosticResponse
+from app.core.mlflow_provider import mlflow_provider
+from app.services.llm_client import LocalLLMClient
+
 
 class AutoGuideService:
     def __init__(self, llm_client: LocalLLMClient):
-        self.llm_client = llm_client
+        model = llm_client.get_model()
+        self.structured_llm = model.with_structured_output(DiagnosticResponse)
+        self.mlflow = mlflow_provider
 
         self.prompt_template = ChatPromptTemplate.from_messages([
             ("system", (
-                "You are an expert automotive diagnostic assistant."
-                "Provide detailed analysis based on the symptoms described."
+                "You are an expert automotive diagnostic assistant. "
+                "CRITICAL: Always generate the 'analysis' field first, then 'safety_alerts', and finally 'required_tools'. "
+                "Provide detailed, professional, and empathetic analysis for the driver but short and concise"
             )),
             ("human", (
-                "Vehicle Information: {brand} {model} ({year})\n"
-                "Symptoms: {symptoms}\n"))
+                "Vehicle: {brand} {model} ({year}, {mileage}km)\n"
+                "Driver Experience: {experience_level}\n"
+                "Symptoms: {symptoms}"
+            ))
         ])
 
-    async def diagnose(self, request: DiagnosticRequest) -> DiagnosticResponse:
-        formatted_prompt = self.prompt_template.format(
-            brand = request.vehicle.brand,
-            model = request.vehicle.model,
-            year = request.vehicle.year,
-            symptoms = request.symptoms
-        )
+        self.chain = self.prompt_template | self.structured_llm
 
-        diagnosis_text = await self.llm_client.generate_diagnosis(formatted_prompt)
+    async def diagnose_full(self, request: DiagnosticRequest) -> DiagnosticResponse:
+        print("Starting full diagnosis...")
+        input_data = {
+            "brand": request.vehicle.brand,
+            "model": request.vehicle.model,
+            "year": request.vehicle.year,
+            "mileage": request.mileage,
+            "experience_level": request.experience_level.value,
+            "symptoms": request.symptoms
+        }
 
-        return diagnosis_text
+        with mlflow.start_run(run_name=f"Full_{request.vehicle.brand}"):
+
+            response = await self.chain.ainvoke(input_data)
+            
+            return response
 
     
