@@ -3,7 +3,7 @@ name = "autoguide"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12,<3.14"
 dependencies = [
     "fastapi[standard]>=0.135.2",
     "httpx>=0.28.1",
@@ -13,5 +13,6 @@ dependencies = [
     "lmstudio>=1.5.0",
     "mlflow>=3.10.1",
     "pydantic>=2.12.5",
+    "sse-starlette>=3.3.4",
     "uvicorn>=0.42.0",
 ]
